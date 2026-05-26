@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Conversation About the Economy</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0d0c0b;
+      --text:       #ddd4c5;
+      --muted:      #7a6e65;
+      --amber:      #c49a3c;
+      --blue:       #5a9fd4;
+      --dim:        rgba(221,212,197,0.22);
+      --sans:       -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      min-height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 80px 24px 120px;
+    }
+
+    #screen {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* ── Transitions ── */
+    .fade-in  { animation: fadeIn  0.55s ease forwards; }
+    .fade-out { animation: fadeOut 0.4s ease forwards; }
+
+    @keyframes fadeIn  { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeOut { from { opacity:1; transform:translateY(0); }   to { opacity:0; transform:translateY(-8px); } }
+
+    /* ── Intro ── */
+    .intro-line {
+      font-size: 1.25rem;
+      line-height: 1.85;
+      color: var(--text);
+      margin-bottom: 0.3em;
+      opacity: 0;
+      animation: fadeIn 0.7s ease forwards;
+    }
+
+    .intro-line:nth-child(2) { animation-delay: 0.8s;  color: var(--muted); }
+    .intro-line:nth-child(3) { animation-delay: 1.6s;  color: var(--muted); }
+
+    .intro-cta {
+      display: inline-block;
+      margin-top: 52px;
+      padding: 0;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--amber);
+      color: var(--amber);
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      font-family: var(--sans);
+      opacity: 0;
+      animation: fadeIn 0.6s ease 2.5s forwards;
+      transition: opacity 0.2s;
+    }
+
+    .intro-cta:hover { opacity: 0.75; }
+
+    /* ── Contradiction banner ── */
+    .notice {
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: var(--blue);
+      border-left: 2px solid var(--blue);
+      padding: 10px 14px;
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: fadeIn 0.6s ease 0.1s forwards;
+    }
+
+    /* ── Context ── */
+    .context {
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-style: italic;
+      opacity: 0;
+      animation: fadeIn 0.55s ease 0.15s forwards;
+    }
+
+    /* ── Question ── */
+    .question {
+      font-size: 1.28rem;
+      line-height: 1.82;
+      color: var(--text);
+      margin-bottom: 44px;
+      opacity: 0;
+      animation: fadeIn 0.55s ease 0.3s forwards;
+    }
+
+    /* ── Options ── */
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 15px 0;
+      background: none;
+      border: none;
+      border-top: 1px solid var(--dim);
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.65;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: color 0.2s;
+      opacity: 0;
+      animation: fadeIn 0.5s ease forwards;
+      width: 100%;
+    }
+
+    .option:last-child { border-bottom: 1px solid var(--dim); }
+    .option:hover:not(:disabled) { color: var(--amber); }
+    .option:hover:not(:disabled) .opt-marker { color: var(--amber); }
+
+    .opt-marker {
+      font-size: 0.7rem;
+      color: var(--muted);
+      flex-shrink: 0;
+      margin-top: 5px;
+      transition: color 0.2s;
+      user-select: none;
+    }
+
+    .option.selected .opt-marker { color: var(--amber); }
+    .option.selected { color: var(--text); }
+    .option.dimmed   { color: var(--muted); opacity: 0.45; }
+
+    /* ── Reaction ── */
+    .reaction {
+      margin-top: 28px;
+      font-size: 0.92rem;
+      line-height: 1.78;
+      color: var(--muted);
+      font-style: italic;
+      min-height: 24px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .reaction.visible { opacity: 1; }
+
+    /* ── Conclusion ── */
+    .conclusion-section {
+      margin-bottom: 44px;
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .conclusion-section:nth-child(2) { animation-delay: 0.5s; }
+    .conclusion-section:nth-child(3) { animation-delay: 1.0s; }
+    .conclusion-section:nth-child(4) { animation-delay: 1.5s; }
+
+    .conclusion-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    .conclusion-body {
+      font-size: 1.02rem;
+      line-height: 1.88;
+      color: var(--text);
+    }
+
+    .conclusion-body em {
+      color: var(--amber);
+      font-style: normal;
+    }
+
+    .open-question {
+      font-size: 1.14rem;
+      line-height: 1.85;
+      color: var(--text);
+      border-left: 2px solid var(--amber);
+      padding-left: 18px;
+      margin-top: 0;
+    }
+
+    .book-rec {
+      padding: 18px;
+      border: 1px solid var(--dim);
+      border-radius: 3px;
+    }
+
+    .book-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .book-author {
+      font-size: 0.8rem;
+      color: var(--amber);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .book-why {
+      font-size: 0.88rem;
+      line-height: 1.68;
+      color: var(--muted);
+    }
+
+    .restart-btn {
+      display: inline-block;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--dim);
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      font-family: var(--sans);
+      padding: 0 0 1px;
+      margin-top: 60px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .restart-btn:hover { color: var(--text); border-color: var(--text); }
+
+    @media (max-width: 600px) {
+      #app { padding: 52px 20px 80px; }
+      .question { font-size: 1.12rem; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="screen"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+let stance  = 0;           // positive = pro-market, negative = pro-reform
+let current = 'intro';
+const commits  = new Set();  // specific positions committed to
+const history  = [];         // { id, choiceIndex, label } — for conclusion generation
+
+// ─────────────────────────────────────────────────────────────
+// TREE
+// Each option: { label, reaction, next, delta, commits }
+// ─────────────────────────────────────────────────────────────
+const TREE = {
+
+  'q1': {
+    q: 'Should people get ahead based on talent and hard work — rather than who their parents are?',
+    options: [
+      { label: 'Yes. That\'s the whole point of an economy.',
+        reaction: 'Almost everyone agrees. Let\'s see what happens when we follow that principle into specific cases.',
+        next: 'q2', delta: +2, commits: 'meritocracy' },
+      { label: 'Yes, as an ideal — but in practice we fall significantly short of it.',
+        reaction: 'That gap between the ideal and the reality is exactly what we need to examine.',
+        next: 'q2', delta: 0, commits: 'meritocracy' },
+      { label: 'Birth and circumstance determine far more than most people are comfortable admitting.',
+        reaction: 'Let\'s trace how that actually works — which parts of the system convert privilege into continued privilege.',
+        next: 'q2_skeptic', delta: -2 }
+    ]
+  },
+
+  'q2': {
+    q: 'What\'s the primary mechanism that actually forces the economy to reward talent rather than just privilege? What keeps it honest?',
+    options: [
+      { label: 'Competition. Companies and people compete, better ideas and harder work win.',
+        reaction: 'Competition is the engine. Without it, the whole framework breaks down. Let\'s look at where it\'s working.',
+        next: 'q3_competition', delta: +2, commits: 'competition_essential' },
+      { label: 'Rule of law — property rights and equal treatment under clear rules.',
+        reaction: 'Property rights are the foundation. But who writes those rules, and for whom, shapes everything.',
+        next: 'q3_law', delta: +1, commits: 'competition_essential' },
+      { label: 'No single mechanism works — it requires active maintenance: antitrust, public goods, redistribution.',
+        reaction: 'So the market needs gardening, not just planting. Let\'s look at what\'s currently not being maintained.',
+        next: 'q3_maintenance', delta: -1 }
+    ]
+  },
+
+  'q2_skeptic': {
+    q: 'Which part of the system is most responsible — what\'s the primary mechanism that converts privilege into continued privilege?',
+    options: [
+      { label: 'Inherited capital. Money compounds, and wealth buys the assets that generate more wealth.',
+        reaction: 'Piketty\'s r > g formula in one sentence. Let\'s look at the scale of it.',
+        next: 'q_inheritance', delta: -1 },
+      { label: 'Access to capital. Who gets funded is determined by networks and class, not quality of ideas.',
+        reaction: 'The research on startup funding broadly supports this. Let\'s test where that leads.',
+        next: 'q_capital_access', delta: -1 },
+      { label: 'Political capture. Concentrated wealth writes the rules of the game it\'s playing.',
+        reaction: 'That path leads somewhere specific and recursive. Let\'s follow it.',
+        next: 'q_political_capture', delta: -2 }
+    ]
+  },
+
+  'q3_competition': {
+    q: 'Think about three markets you use every day: internet search, online retail, social media. In each of those markets, how much genuine competition do you actually have?',
+    options: [
+      { label: 'Real competition — meaningful alternatives exist.',
+        reaction: 'There are alternatives. The question is whether they compete on level ground.',
+        next: 'q4_level_field', delta: +2 },
+      { label: 'One player dominates each market, but competition technically exists.',
+        reaction: '"Technically" is carrying a lot of weight there. Let\'s look at what that dominance actually means.',
+        next: 'q_dominance', delta: 0 },
+      { label: 'Essentially one in each case. The alternatives are marginal.',
+        reaction: 'If competition is what keeps the system honest, that\'s a significant observation about these markets.',
+        next: 'q_dominance', delta: -1 }
+    ]
+  },
+
+  'q3_law': {
+    q: 'Rule of law, equal treatment. But large corporations in the US spend approximately $3.5 billion per year lobbying the legislators who write those rules. Does that affect your confidence in the equal treatment premise?',
+    options: [
+      { label: 'Yes — regulatory capture is real. The rules are being written for particular interests.',
+        reaction: 'Then the rules themselves become the object of analysis, not just their enforcement.',
+        next: 'q_amazon_case', delta: -1 },
+      { label: 'Lobbying is legal speech. The solution is better-designed institutions, not restricting advocacy.',
+        reaction: 'Then institutional design is the crux. Let\'s test what good design looks like against a concrete case.',
+        next: 'q_amazon_case', delta: +1 },
+      { label: 'Lobbying is a symptom of concentrated wealth, not a cause — fix the concentration and it recedes.',
+        reaction: 'That makes wealth concentration the root problem. Let\'s go there.',
+        next: 'q_inheritance', delta: -1 }
+    ]
+  },
+
+  'q3_maintenance': {
+    q: 'Antitrust, public goods, redistribution. Which of these is currently the most neglected — the thing that if fixed would do the most work?',
+    options: [
+      { label: 'Antitrust — digital platforms have grown far beyond what existing law was built to address.',
+        reaction: 'Let\'s look at what that looks like in practice.',
+        next: 'q_amazon_case', delta: -1 },
+      { label: 'Public goods — education and healthcare are too unequal to allow real competition at the starting line.',
+        reaction: 'Unequal starting conditions undermine equal competition at the source.',
+        next: 'q_inheritance', delta: -1 },
+      { label: 'All of it. The whole system has been captured by the interests it was supposed to regulate.',
+        reaction: 'Let\'s make that specific rather than general.',
+        next: 'q_amazon_case', delta: -2 }
+    ]
+  },
+
+  'q4_level_field': {
+    context: 'There are alternatives. But "alternative exists" and "genuine competition" aren\'t the same thing.',
+    q: 'Google has 90% of global search. Every search made over the past fifteen years has trained its algorithm to each individual user. A competitor starting today inherits none of that. The network automatically strengthens the leader — not through better technology, but through accumulated data. Is that still a level field?',
+    options: [
+      { label: 'Yes. A genuinely better product can always overcome an incumbent\'s data advantage.',
+        reaction: 'Standard Oil also had a better product. The court still broke it up. Let\'s look at why.',
+        next: 'q_standard_oil', delta: +2 },
+      { label: 'Not level — data advantages compound and become structurally unchallengeable at a certain scale.',
+        reaction: 'Economists call this a "data moat." Let\'s see what that looks like in a concrete behavior.',
+        next: 'q_amazon_case', delta: -1 },
+      { label: 'Structurally uneven — but uneven doesn\'t automatically mean government should intervene.',
+        reaction: 'Then what\'s the threshold? Let\'s look at a specific case and see where it falls.',
+        next: 'q_amazon_case', delta: 0 }
+    ]
+  },
+
+  'q_standard_oil': {
+    context: 'The "better product" argument deserves a historical test.',
+    q: 'Standard Oil also innovated — Rockefeller invented the modern supply chain and drove kerosene prices down for consumers. A contemporary could have said: "they earned their position by being better." The Supreme Court broke them up anyway in 1911. What was the distinction — if quality of product wasn\'t the deciding factor?',
+    options: [
+      { label: 'Rockefeller used predatory pricing to destroy competitors. That\'s different from organic dominance.',
+        reaction: 'Let\'s test whether that distinction holds against a documented behavior in a current platform.',
+        next: 'q_amazon_case', delta: +1 },
+      { label: 'The question was never quality — it was whether the market remained open to future competition. The same question applies to Google.',
+        reaction: 'Then let\'s apply it.',
+        next: 'q_amazon_case', delta: -1 },
+      { label: 'Honestly, I\'m not sure breaking up Standard Oil was the right call either.',
+        reaction: 'No antitrust at all is a coherent position. Let\'s follow it all the way through.',
+        next: 'q_no_antitrust', delta: +3 }
+    ]
+  },
+
+  'q_no_antitrust': {
+    q: 'If dominant market positions are simply the market\'s verdict — and structural intervention is the problem rather than the solution — what mechanism prevents a monopoly from using its position to permanently foreclose future competition?',
+    options: [
+      { label: 'Nothing — and that\'s acceptable. Eventually a disruptor emerges.',
+        reaction: 'Google pays Apple $15 billion a year to be the default on Safari. Does that change the odds for a disruptor?',
+        next: 'q_defaults', delta: +2 },
+      { label: 'The threat of potential new entrants disciplines incumbent behavior even without actual competitors.',
+        reaction: 'Contestability theory. But what if entering requires matching $100 billion in training data?',
+        next: 'q_amazon_case', delta: +1 },
+      { label: 'I\'m not sure there is one. I may be following this position somewhere I don\'t want to go.',
+        reaction: 'That uncertainty is probably where the real thinking starts.',
+        next: 'q_amazon_case', delta: -1 }
+    ]
+  },
+
+  'q_defaults': {
+    context: 'The disruptor argument assumes incumbents can\'t buy their way into permanence.',
+    q: 'Google paid Apple $15 billion in 2021 alone — roughly 20% of Apple\'s entire annual profit — just to remain the default search engine on Safari. A startup with a genuinely better product enters a market where the primary distribution channel is contractually locked before a single user sees them. Is "eventually a disruptor emerges" still a safe assumption?',
+    options: [
+      { label: 'Yes — search isn\'t the only route to users. Challengers find other paths.',
+        reaction: 'Let\'s look at a case where the platform controls both distribution and the competition it faces.',
+        next: 'q_amazon_case', delta: +1 },
+      { label: 'Paying for default placement at that scale looks more like a market barrier than competition.',
+        reaction: 'The EU called it exactly that. Let\'s look at another case.',
+        next: 'q_amazon_case', delta: -2 }
+    ]
+  },
+
+  'q_dominance': {
+    q: 'When one company controls the majority of a market and alternatives are marginal, what\'s the right description of that market?',
+    options: [
+      { label: 'A highly concentrated market — but still technically competitive.',
+        reaction: 'Let\'s see what "technically competitive" looks like from inside that market.',
+        next: 'q_amazon_case', delta: +1 },
+      { label: 'A monopoly in function, even if not in legal definition.',
+        reaction: 'That framing puts it in the same category as Standard Oil. Let\'s test whether the analogy holds in behavior.',
+        next: 'q_amazon_case', delta: -1 },
+      { label: 'Something new — digital network effects create a category that old frameworks don\'t cover.',
+        reaction: 'Possibly. Which might mean existing frameworks are either insufficient — or irrelevant.',
+        next: 'q_amazon_case', delta: 0 }
+    ]
+  },
+
+  'q_amazon_case': {
+    q: 'Amazon hosts millions of third-party sellers on its marketplace. It also sells its own products on that same marketplace. Investigations found it used third-party seller data — what\'s selling, at what margin — to identify successful products, then launched Amazon Basics versions and promoted them above the original sellers in its own search results.\n\nThe referee is playing in the game and scoring for itself. Is this competitive?',
+    options: [
+      { label: 'It\'s aggressive, but it\'s their platform. If sellers don\'t like it, they can go elsewhere.',
+        reaction: 'Let\'s look at where "elsewhere" actually is — and what that means for your earlier position.',
+        next: 'q_platform_rights', delta: +2, commits: 'platform_rights' },
+      { label: 'Using seller data as competitive intelligence against those same sellers is predatory. The EU levied €2.4 billion in fines for it.',
+        reaction: 'The legal question is somewhat separate from the structural one.',
+        next: 'q_inheritance', delta: -1 },
+      { label: 'The behavior is wrong, but I\'m genuinely uncertain whether government regulation helps or creates worse distortions.',
+        reaction: 'If not regulation, what\'s the corrective mechanism? That question has to have an answer.',
+        next: 'q_who_fixes', delta: 0 }
+    ]
+  },
+
+  'q_platform_rights': {
+    q: 'A seller on Amazon\'s marketplace builds a product, proves its value to customers, takes the financial risk. Amazon uses data from that success — from its own platform — to launch a competing copy and promote it above the original.\n\nOn the principle you started with — that talent and effort should determine outcomes — is that seller being rewarded by this system?',
+    options: [
+      { label: 'The seller chose to build on someone else\'s platform. That\'s the risk they accepted.',
+        reaction: 'That\'s consistent. But it means the platform owner\'s rules determine whether merit gets rewarded — not the market itself.',
+        next: 'q_inheritance', delta: +1 },
+      { label: 'No. And I\'m finding it difficult to hold this together with what I said earlier.',
+        reaction: 'That tension is the actual question underneath everything we\'ve been discussing.',
+        next: 'q_inheritance', delta: -3 },
+      { label: 'The system failed this specific person. That doesn\'t invalidate the whole framework.',
+        reaction: 'At what scale does "specific failure" become "structural problem"?',
+        next: 'q_inheritance', delta: 0 }
+    ]
+  },
+
+  'q_who_fixes': {
+    q: 'If government regulation isn\'t the right mechanism — what is? When a dominant platform uses its position to disadvantage competitors on its own marketplace, what corrects that?',
+    options: [
+      { label: 'Market pressure — customers and sellers will eventually migrate to better alternatives.',
+        reaction: 'That requires alternatives to exist. What creates them if entering the market costs $100 billion in infrastructure?',
+        next: 'q_inheritance', delta: +1 },
+      { label: 'Better-designed regulation — the problem is bad regulation, not regulation itself.',
+        reaction: 'Then the debate is about design, not principle. That\'s a more tractable problem.',
+        next: 'q_inheritance', delta: 0 },
+      { label: 'I don\'t have a clean answer. I might be holding an inconsistent position.',
+        reaction: 'That\'s an honest place to be. Most interesting economic arguments live in exactly that uncertainty.',
+        next: 'q_inheritance', delta: -1 }
+    ]
+  },
+
+  'q_inheritance': {
+    q: 'In Western Europe, roughly 75% of billionaires inherited their fortunes. Piketty\'s analysis shows capital return consistently outpaces economic growth — meaning wealth naturally compounds and consolidates across generations regardless of individual merit.\n\nIf that\'s correct, what does it mean for the argument that extreme wealth is the market rewarding exceptional value creation?',
+    options: [
+      { label: 'It largely undermines it. Inherited dynasties are aristocracy — not market outcomes.',
+        reaction: 'That\'s actually the position most classical liberals held, including early Milton Friedman, who supported inheritance taxes on exactly those grounds.',
+        next: 'q_conclude', delta: -3 },
+      { label: 'The first generation still validates the argument. What the heir does with it is a separate question.',
+        reaction: 'Does the first-generation argument justify the system when most of the wealth is now in the second and third generation?',
+        next: 'q_dynasty', delta: +1 },
+      { label: 'Inheritance is a legitimate market mechanism — parents build because they want to provide for their children.',
+        reaction: 'That\'s a genuine argument. But it proves a different point than the innovation incentive — and the two can\'t both be the primary justification.',
+        next: 'q_dynasty', delta: +1, commits: 'inheritance_ok' }
+    ]
+  },
+
+  'q_dynasty': {
+    q: 'The Walton family holds roughly $250 billion in inherited Walmart wealth. The Koch network has spent over $1 billion shaping US elections. Paris Hilton\'s great-grandfather built the hotels. None of them created the original value.\n\nOn the principle that started this conversation — does the economy, in these cases, reward talent and effort?',
+    options: [
+      { label: 'No. These are the clearest examples of birth determining outcomes over merit.',
+        reaction: 'Then the question is: which specific part of the system produces this, and what would change it.',
+        next: 'q_conclude', delta: -2 },
+      { label: 'They inherited legitimately acquired wealth. Property rights include the right to transfer it.',
+        reaction: 'That\'s a consistent position. But it requires separating property rights from meritocracy — they can\'t both be the primary justification at the same time.',
+        next: 'q_conclude', delta: +1 },
+      { label: 'This is a genuine tension I haven\'t fully resolved.',
+        reaction: 'Most productive economic arguments live exactly there.',
+        next: 'q_conclude', delta: 0 }
+    ]
+  },
+
+  // ── Skeptic sub-paths ──────────────────────────────────────
+
+  'q_capital_access': {
+    q: 'If access to capital is the real gate — and it flows by network and class rather than idea quality — what would a fairer allocation mechanism look like?',
+    options: [
+      { label: 'Universal starting capital: strong public education, healthcare, direct endowments to flatten the starting line.',
+        reaction: 'That requires significant redistribution before anyone enters the market. Let\'s test what that means for the innovation argument.',
+        next: 'q_inheritance', delta: -1 },
+      { label: 'Reform how venture capital operates — more diverse investors, explicit bias correction mechanisms.',
+        reaction: 'Targeted reform within the existing system rather than structural change to it.',
+        next: 'q_inheritance', delta: 0 },
+      { label: 'Public investment funds — democratically controlled capital allocation for critical industries.',
+        reaction: 'Government as venture capitalist. The track record here is genuinely mixed.',
+        next: 'q_inheritance', delta: -2 }
+    ]
+  },
+
+  'q_political_capture': {
+    q: 'If concentrated wealth writes the rules it plays by — that\'s a recursive problem. You need political power to redistibute wealth, but concentrated wealth controls political power. Where\'s the entry point to break the cycle?',
+    options: [
+      { label: 'Campaign finance reform — remove money from politics first, everything else follows.',
+        reaction: 'But concentrated wealth finds paths around formal campaign limits. Dark money, media ownership, think tanks.',
+        next: 'q_inheritance', delta: -1 },
+      { label: 'Wealth redistribution first — reduce the concentration and the political power recedes automatically.',
+        reaction: 'But that requires political power to achieve — which the concentrated wealth is blocking.',
+        next: 'q_inheritance', delta: -2 },
+      { label: 'It may be genuinely circular — you can\'t reform a captured system using the captured system.',
+        reaction: 'That\'s the hardest version of the structural critique. It\'s also the hardest to answer.',
+        next: 'q_inheritance', delta: -1 }
+    ]
+  },
+
+  // ── Conclusion ─────────────────────────────────────────────
+  'q_conclude': {
+    type: 'conclusion'
+  }
+};
+
+// ─────────────────────────────────────────────────────────────
+// CONTRADICTION DETECTOR
+// Returns a notice string if the current node surfaces a tension,
+// or null if not.
+// ─────────────────────────────────────────────────────────────
+function getNotice(nodeId) {
+  if (nodeId === 'q_amazon_case' && commits.has('competition_essential')) {
+    return 'You\'ve said competition is what keeps the system honest. Here\'s a documented case from inside one of these markets.';
+  }
+  if (nodeId === 'q_platform_rights' && commits.has('meritocracy') && commits.has('competition_essential')) {
+    return 'Earlier: talent and effort should determine outcomes. Earlier: competition is what makes that happen. Keep both in mind.';
+  }
+  if (nodeId === 'q_dynasty' && commits.has('meritocracy') && commits.has('inheritance_ok')) {
+    return 'Two things you\'ve said: the economy should reward talent over birth. Also: inheritance is a legitimate market mechanism. Both can\'t be the primary justification at the same time.';
+  }
+  if (nodeId === 'q_inheritance' && commits.has('meritocracy') && stance > 3) {
+    return 'You\'ve consistently held that markets reward merit. Here\'s the hardest test of that position.';
+  }
+  return null;
+}
+
+// ─────────────────────────────────────────────────────────────
+// CONCLUSION GENERATOR
+// ─────────────────────────────────────────────────────────────
+function generateConclusion() {
+  const wasCapitalist   = stance > 2;
+  const isNowShifted    = stance <= -1;
+  const heldFirm        = stance > 3;
+  const surfacedContra  = commits.has('meritocracy') && (commits.has('platform_rights') || commits.has('inheritance_ok'));
+  const wentDeep        = history.some(h => ['q_standard_oil','q_no_antitrust','q_defaults'].includes(h.id));
+  const wasSkeptic      = history.some(h => h.id === 'q2_skeptic');
+
+  // Find the most significant moment in the path
+  const touchedAmazon   = history.some(h => h.id === 'q_amazon_case');
+  const touchedOil      = history.some(h => h.id === 'q_standard_oil');
+  const touchedDynasty  = history.some(h => h.id === 'q_dynasty');
+
+  let tension = '';
+  let openQuestion = '';
+  let bookTitle = '';
+  let bookAuthor = '';
+  let bookWhy = '';
+
+  // Build the "what happened" paragraph
+  if (wasSkeptic) {
+    tension = `You began from skepticism — birth and circumstance as dominant forces. What this conversation can't resolve is the recursive problem you likely bumped into: the system that needs to be changed is controlled by the interests that benefit from it staying unchanged. There's no clean way out of that circle using the tools the circle contains.`;
+    openQuestion = 'If reform requires political power, and political power requires wealth to access, and wealth requires the rules to stay as they are — what\'s the actual entry point?';
+    bookTitle = 'Power and Progress'; bookAuthor = 'Daron Acemoglu & Simon Johnson';
+    bookWhy = 'Two Nobel laureates make the historical case that technological gains default to elites unless actively and deliberately redirected by state policy — and examine what that redirection looks like in practice.';
+  } else if (heldFirm && !surfacedContra) {
+    tension = `You maintained a consistent set of positions throughout: ${commits.has('competition_essential') ? 'competition as the core mechanism, ' : ''}${commits.has('platform_rights') ? 'platform ownership as absolute, ' : ''}${commits.has('inheritance_ok') ? 'inheritance as legitimate market behavior' : ''}. These positions are internally coherent. But they require that the mechanisms you trust — competition, property rights, market correction — are functioning in the markets you examined. Whether they actually are is the question this conversation couldn't settle.`;
+    openQuestion = 'Amazon, Google, and Meta each control roughly 80–90% of their respective markets. Standard Oil controlled 90% of US oil refining. What\'s the specific structural difference that makes one a monopoly worth breaking up and the others healthy market outcomes?';
+    bookTitle = 'The Curse of Bigness'; bookAuthor = 'Tim Wu';
+    bookWhy = 'A legal historian traces antitrust from Standard Oil to modern tech platforms — arguing from within the capitalist framework that the question was never about ideology, but about whether concentrated power remains compatible with open markets.';
+  } else if (surfacedContra) {
+    const contraDesc = commits.has('platform_rights') && commits.has('meritocracy')
+      ? 'you said the economy should reward talent and effort — and also that platform owners can use those platforms however they choose, including against the people competing on them'
+      : 'you held that inheritance is a legitimate market mechanism — and also that people should get ahead based on merit rather than birth';
+    tension = `There was a specific tension in your answers: ${contraDesc}. Those positions aren't impossible to hold simultaneously, but they require acknowledging that something other than merit and effort is doing significant work in the current system — and that you've accepted that.`;
+    openQuestion = commits.has('platform_rights') && commits.has('meritocracy')
+      ? 'If platform owners determine whether merit gets rewarded — rather than the market — what\'s the meaningful difference between "free market" and "platform feudalism"?'
+      : 'If inherited dynasties are acceptable and meritocracy is the stated principle, which part of the system is actually doing the work of connecting effort to outcome?';
+    bookTitle = 'Technofeudalism: What Killed Capitalism'; bookAuthor = 'Yanis Varoufakis';
+    bookWhy = 'An economist argues that tech platforms have stopped competing for profit and started extracting rent — replacing market competition with something structurally closer to feudal toll-taking. Worth reading even — especially — if you disagree with his conclusion.';
+  } else if (isNowShifted) {
+    const shiftPoint = touchedOil ? 'the Standard Oil parallel'
+                     : touchedAmazon ? 'the Amazon case'
+                     : touchedDynasty ? 'the inheritance question'
+                     : 'the specific cases';
+    tension = `You started by agreeing that talent and effort should determine outcomes, and that competition is what makes that possible. Following those premises into ${shiftPoint}, you found it harder to maintain the position that today\'s dominant markets are actually doing either of those things. That movement — from abstract principle to specific case — is where economic thinking actually happens.`;
+    openQuestion = 'Given what you\'ve found here, what\'s the minimum intervention that would actually restore the conditions your original principle requires?';
+    bookTitle = 'Capital in the Twenty-First Century'; bookAuthor = 'Thomas Piketty';
+    bookWhy = 'The mathematical case for why r > g — why capital return systematically outpaces growth — means wealth naturally consolidates across generations regardless of merit. Dense but foundational to any serious engagement with the inheritance question.';
+  } else {
+    tension = `You\'ve been careful throughout — not resolving cleanly in either direction. That\'s probably honest. The cases in this conversation — ${touchedAmazon ? 'Amazon\'s platform behavior, ' : ''}${touchedOil ? 'the Standard Oil parallel, ' : ''}the inheritance numbers — don\'t have answers that follow automatically from abstract principles. The most common failure in economic debate is the gap between the stated principle and the mechanism. You\'ve noticed that gap without filling it. That\'s a better place to be than most.`;
+    openQuestion = 'What\'s the specific, falsifiable claim you\'d need to see evidence against to change your current position on any of this?';
+    bookTitle = 'Limitarianism: The Case Against Extreme Wealth'; bookAuthor = 'Ingrid Robeyns';
+    bookWhy = 'A philosopher makes the moral and structural case for a hard ceiling on individual wealth — not from the left, but from the internal logic of what any market is supposed to achieve. Argues the case without assuming you start sympathetic to it.';
+  }
+
+  return { tension, openQuestion, bookTitle, bookAuthor, bookWhy };
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDERER
+// ─────────────────────────────────────────────────────────────
+const screen = document.getElementById('screen');
+
+function renderIntro() {
+  screen.innerHTML = `
+    <p class="intro-line">The economy should work for everyone.</p>
+    <p class="intro-line">Most people agree with that.</p>
+    <p class="intro-line">What they disagree about — sometimes very stubbornly — is everything else.</p>
+    <button class="intro-cta" onclick="beginConversation()">Begin the conversation →</button>
+  `;
+}
+
+function renderQuestion(nodeId) {
+  const node   = TREE[nodeId];
+  const notice = getNotice(nodeId);
+
+  let html = '';
+  if (notice) {
+    html += `<div class="notice">${notice}</div>`;
+  }
+  if (node.context) {
+    html += `<div class="context">${node.context}</div>`;
+  }
+
+  // Render question — replace \n with <br>
+  html += `<div class="question">${node.q.replace(/\n/g, '<br><br>')}</div>`;
+
+  html += `<div class="options">`;
+  node.options.forEach((opt, i) => {
+    html += `
+      <button class="option" style="animation-delay:${(i * 140) + 480}ms" onclick="onSelect(${i})">
+        <span class="opt-marker">○</span>
+        <span>${opt.label}</span>
+      </button>`;
+  });
+  html += `</div>`;
+  html += `<div class="reaction" id="reaction"></div>`;
+
+  screen.innerHTML = html;
+}
+
+function renderConclusion() {
+  const { tension, openQuestion, bookTitle, bookAuthor, bookWhy } = generateConclusion();
+
+  screen.innerHTML = `
+    <div class="conclusion-section">
+      <div class="conclusion-label">What emerged</div>
+      <div class="conclusion-body">${tension}</div>
+    </div>
+    <div class="conclusion-section">
+      <div class="conclusion-label">The question this conversation can't answer</div>
+      <p class="open-question">${openQuestion}</p>
+    </div>
+    <div class="conclusion-section">
+      <div class="conclusion-label">One thing worth reading</div>
+      <div class="book-rec">
+        <div class="book-title">${bookTitle}</div>
+        <div class="book-author">${bookAuthor}</div>
+        <div class="book-why">${bookWhy}</div>
+      </div>
+    </div>
+    <div class="conclusion-section">
+      <button class="restart-btn" onclick="restartForm()">start over</button>
+    </div>
+  `;
+}
+
+// ─────────────────────────────────────────────────────────────
+// INTERACTION
+// ─────────────────────────────────────────────────────────────
+function beginConversation() {
+  fadeOut(() => {
+    current = 'q1';
+    renderQuestion('q1');
+    screen.classList.add('fade-in');
+  });
+}
+
+function onSelect(index) {
+  const node   = TREE[current];
+  const option = node.options[index];
+
+  // Record history
+  history.push({ id: current, choiceIndex: index, label: option.label });
+
+  // Update state
+  stance += (option.delta || 0);
+  if (option.commits) commits.add(option.commits);
+
+  // Visual: lock options, highlight chosen
+  document.querySelectorAll('.option').forEach((btn, i) => {
+    btn.disabled = true;
+    btn.classList.toggle('selected', i === index);
+    btn.classList.toggle('dimmed',   i !== index);
+  });
+
+  // Show reaction
+  const reactionEl = document.getElementById('reaction');
+  if (reactionEl && option.reaction) {
+    reactionEl.textContent = option.reaction;
+    setTimeout(() => reactionEl.classList.add('visible'), 300);
+  }
+
+  // Transition to next node
+  const nextId = option.next;
+  setTimeout(() => {
+    fadeOut(() => {
+      current = nextId;
+      const nextNode = TREE[nextId];
+      if (nextNode.type === 'conclusion') {
+        renderConclusion();
+      } else {
+        renderQuestion(nextId);
+      }
+      screen.classList.add('fade-in');
+    });
+  }, option.reaction ? 2400 : 800);
+}
+
+function fadeOut(callback) {
+  screen.classList.remove('fade-in');
+  screen.classList.add('fade-out');
+  setTimeout(() => {
+    screen.classList.remove('fade-out');
+    callback();
+  }, 400);
+}
+
+function restartForm() {
+  // Reset all state
+  stance = 0;
+  current = 'intro';
+  commits.clear();
+  history.length = 0;
+
+  fadeOut(() => {
+    renderIntro();
+    screen.classList.add('fade-in');
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+renderIntro();
+</script>
+</body>
+</html>
